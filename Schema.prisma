@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User access levels
+enum UserRole {
+  ADMIN
+  HEALTH_WORKER
+  VIEWER
+}
+
+// Case classification
+enum CaseStatus {
+  SUSPECTED
+  CONFIRMED
+}
+
+// Patient outcome
+enum PatientOutcome {
+  UNDER_TREATMENT
+  RECOVERED
+  DECEASED
+  REFERRED
+}
+
+// Patient sex
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}
+
+// System users
+model User {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  password  String
+  role      UserRole @default(HEALTH_WORKER)
+  active    Boolean  @default(true)
+
+  cases     CholeraCase[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Cholera case records
+model CholeraCase {
+  id          Int           @id @default(autoincrement())
+
+  patientCode String        @unique
+  patientName String?
+  age         Int
+  sex         Sex
+
+  village     String
+  payam       String
+  county      String        @default("Yirol East")
+  facility    String
+
+  symptoms    String
+  onsetDate   DateTime
+  reportDate  DateTime      @default(now())
+
+  status      CaseStatus    @default(SUSPECTED)
+  outcome     PatientOutcome @default(UNDER_TREATMENT)
+
+  latitude    Float?
+  longitude   Float?
+
+  notes       String?
+
+  reportedById Int
+  reportedBy   User          @relation(fields: [reportedById], references: [id])
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([village])
+  @@index([payam])
+  @@index([reportDate])
+  @@index([status])
+  @@index([outcome])
+}
+
+// Outbreak notifications
+model Alert {
+  id          Int      @id @default(autoincrement())
+
+  title       String
+  message     String
+  severity    String   @default("MEDIUM")
+  location    String
+
+  resolved    Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
