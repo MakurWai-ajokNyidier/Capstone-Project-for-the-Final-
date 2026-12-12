@@ -27,4 +27,4 @@ A web-based system designed to monitor, report, and manage cholera outbreaks in 
 To strengthen cholera outbreak monitoring, improve reporting, and support timely public health responses in Yirol East County.
 
 ## License
-This project is intended for educational and research purposes.
+This project is intended for educational purpose only.
